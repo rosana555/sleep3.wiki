@@ -39,5 +39,64 @@ Model je uporabljal adaptivno učno stopnjo, ki se je zmanjševala med treningom
 ![results](https://github.com/user-attachments/assets/5d589630-60d8-473d-9a5c-96084bfaf066)
 
 ### MQTT
+Za povezovanje posameznih komponent sistema uporabljamo MQTT, lahek protokol za izmenjavo sporočil, ki dobro podpira asinhrono in realnočasovno komunikacijo.
+
+Vzpostavili smo Docker MQTT broker, ki deluje kot osrednji vmesnik za pošiljanje in prejemanje podatkov med procesi, kot so detekcija, sledenje in napoved namere. Poleg tega smo razvili tudi lasten Docker image, ki deluje kot posredovalec in skrbi za zanesljivo komunikacijo med komponentami – tako lokalno kot v oblačnem okolju.
+
+**Komponente, povezane prek MQTT**:
+- videofeed – simulira kamero v živo in pošilja video okvirje (frame-e),
+- server – prejme slike, jih obdela (detekcija, sledenje, analiza) in vrne rezultate,
+- output – prikazuje obdelane slike in podatke o pešcih.
+
+
+#### Monitoring in metrike
+
+Za spremljanje delovanja sistema smo vključili Prometheus za zbiranje podatkov in Grafano za vizualizacijo. Na nadzorni plošči smo definirali ključne metrike, ki omogočajo vpogled v učinkovitost ter delovanje posameznih komponent, kakor tudi splošno statistiko:
+
+*Kvantitativne metrike*:
+- avg_detected_people_per_frame: povprečno število zaznanih oseb na sliko
+- avg_track_duration: povprečen čas, koliko časa je osebi sledeno (v okvirjih)
+- cur_crossing_prediction_accuracy: trenutna točnost modela za predikcijo namere prečkanja
+- cur_detected_people_on_frame: trenutno število oseb v trenutnem okvirju
+- num_actual_crossings: število dejanskih prečkanj sredinske osi (kot indikator dejanskega vedenja)
+
+![image](https://github.com/user-attachments/assets/550e4a59-4dfb-4905-8753-841a08eec776)
+
+
+*Časovne metrike*:
+
+- avg_detection_time: povprečen čas zaznave oseb na okvir
+- avg_tracking_time: povprečen čas določitve identitete posamezniku v gibanju
+- avg_pose_time: povprečen čas izračuna poz za zaznane osebe
+- avg_intent_time: povprečen čas, potreben za napoved namere prečkanja
+
+![image](https://github.com/user-attachments/assets/5401209b-eca8-4c42-aeb4-e75af583fbc6)
+
 
 ### CI/CD
+
+Za zagotavljanje stabilnosti in avtomatizacijo razvoja smo vzpostavili osnovni CI/CD sistem z uporabo GitHub Actions.
+
+#### Testiranje
+
+Implementirali smo štiri avtomatske teste, ki preverjajo osnovno delovanje aplikacije:
+- *Preverjanje GUI elementov* za videoFeed in output, vključno z gumbi, platnom in metodami.
+- *Test pošiljanja okvirjev* iz videoFeed v strežnik (simulirano z umetnim okvirjem).
+- *Test obdelave povratnih MQTT sporočil* – preverimo prikaz anotiranih slik, napovedi in statistike.
+- *Robustnost prenosa podatkov* – preverimo, da ni napak pri komunikaciji med komponentami.
+
+Testi se izvajajo preko GitHub Actions, pri čemer mora biti vsak build uspešen na vejah dev in main.
+
+
+#### Veje in integracija
+
+CI/CD proces je nastavljen za dve glavni veji:
+- *dev*: razvojna veja, kjer se izvajajo testi in preverjanja brez sprostitve v produkcijo.
+- *main*: stabilna veja, kjer so testi strožji; šele po uspešnem buildu in vseh testih se omogoči nadaljnja obdelava ali deploy.
+
+Build proces vključuje naslednje korake:
+- kloniranje kode in nastavitev okolja (Python 3.10),
+- namestitev vseh odvisnosti (vključno s podporo za tkinter),
+- preverjanje prisotnosti requirenments.txt in nameščanje paketov,
+- izvajanje enotnih testov z pytest,
+- avtomatsko preverjanje uspešnosti builda na veji dev.
