@@ -17,3 +17,22 @@ Rešitev je sestavljena iz treh Python skript, ki skupaj tvorijo modularen siste
 
 Vključene so tudi metrike uspešnosti, kot so natančnost napovedi, število zaznanih oseb in trajanje sledenja.
 
+
+### Funkcionalne zahteve
+#### Ključne zahtevnosti
+1. Cevovod modelov za prepoznavo pešcev in njihovega namena​.
+2. Obdelava podatkov in izpis statistike​.
+3. Prikaz namena pešca v vsakem frame-u videoposnetka.
+
+#### Sistemske zahteve
+1. Strojna oprema:
+    * Kamera ali mobilni telefon za zajemanje videoposnetka.
+    * Procesna enota za izvajanje našega sistema (npr. CPU).
+    * Zaslon za prikaz informacij uporabniku.
+2. Programska oprema:
+    * Python skripte s podporo za modele YOLO, SORT, OpenPose, DenseNet.
+    * MQTT za komunikacijo med komponentami.
+    * Uporabniški vmesnik za prikaz priporočil in statistike.
+3. Drugo:
+    * Zanesljiv vir napajanja​.
+    * Stabilna montaža kamere v vozilu.
